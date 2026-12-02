@@ -19,7 +19,7 @@ function LoginPage() {
     try {
       const response = await login(data.username, data.password)
       saveToken(response.token)
-      navigate('/users', { replace: true })   // go to the users page
+      navigate('/', { replace: true })   // go to the home board
     } catch (err) {
       setError(toErrorMessage(err))
       setLoading(false)

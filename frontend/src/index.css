@@ -1,2 +1,46 @@
 @layer theme, base, mui, components, utilities;
 @import "tailwindcss";
+
+/* App (logged-in) design tokens → classes like bg-canvas, text-ink, border-line, bg-brand, font-app */
+@theme {
+  --color-canvas: #F3F3F4;
+  --color-ink: #0D0C22;
+  --color-ink-soft: #655C7A;
+  --color-line: #E7E7E9;
+  --color-brand: #F46230;
+  --font-app: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Unlayered, so it wins over MUI CssBaseline's Roboto */
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Auth background: your photo on top (if public/auth-bg.jpg exists), night-sky gradient underneath */
+.auth-bg {
+  background-color: #0b1530;
+  background-image:
+    url('/auth-bg.jpg'),
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 28% 8%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 45% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 63% 12%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 78% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 10%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 35% 35%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 45%, #fff 50%, transparent 51%),
+    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(80, 140, 255, 0.45), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(236, 110, 173, 0.35), transparent 70%),
+    linear-gradient(180deg, #0b1530 0%, #1a3266 45%, #3b4f8f 75%, #6a5a9e 100%);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Keep browser autofill from painting a white/yellow box inside the glass card */
+.auth-bg input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 9999s ease-in-out 0s;
+}

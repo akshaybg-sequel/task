@@ -1,5 +1,6 @@
 com/example/teamtask/security/JwtService.class
 com/example/teamtask/exception/UsernameAlreadyExistsException.class
+com/example/teamtask/dto/ProfileResponse.class
 com/example/teamtask/security/JwtAuthenticationFilter.class
 com/example/teamtask/controller/AuthController.class
 com/example/teamtask/service/AuthService.class

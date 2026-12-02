@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { TextField } from '@mui/material'
 import type { RegisterRequest } from '../../types/user'
+import CloseButton from '../atoms/CloseButton'
 import MessageAlert from '../atoms/MessageAlert'
-import PageTitle from '../atoms/PageTitle'
 import SubmitButton from '../atoms/SubmitButton'
 import AuthSwitchLink from '../molecules/AuthSwitchLink'
+import IconInput from '../molecules/IconInput'
 
 interface RegisterFormProps {
   loading: boolean
@@ -19,55 +19,45 @@ function RegisterForm({ loading, error, success, onSubmit }: RegisterFormProps) 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
+  function handleClear() {
+    setName('')
+    setUsername('')
+    setPassword('')
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const created = await onSubmit({ name, username, password })
     if (created) {
-      // clear the form after a successful registration
-      setName('')
-      setUsername('')
-      setPassword('')
+      handleClear()   // clear the form after a successful registration
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <PageTitle center>Create account</PageTitle>
+    <form onSubmit={handleSubmit}>
+      <CloseButton onClick={handleClear} />
+
+      <h2 className="text-center text-[2em] font-semibold text-white">Register</h2>
 
       <MessageAlert message={error} />
       <MessageAlert message={success} severity="success" />
 
-      <TextField
-        label="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        helperText="3 to 50 characters"
-        required
-        autoFocus
-      />
+      <IconInput label="Name" value={name} onChange={setName} icon="person" autoComplete="name" required autoFocus />
+      <IconInput label="Username" value={username} onChange={setUsername} icon="person" autoComplete="username" required />
+      <IconInput label="Password" type="password" value={password} onChange={setPassword} icon="lock" autoComplete="new-password" required />
 
-      <TextField
-        label="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        helperText="3 to 50 characters"
-        required
-      />
+      <div className="-mt-[15px] mb-[15px] text-[.9em] font-medium text-white">
+        <label className="flex cursor-pointer items-center">
+          <input type="checkbox" className="mr-[3px] accent-white" required />
+          I agree to the terms &amp; conditions
+        </label>
+      </div>
 
-      <TextField
-        label="Password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        helperText="At least 6 characters"
-        required
-      />
-
-      <SubmitButton loading={loading} loadingText="Creating...">
-        Create account
+      <SubmitButton loading={loading} loadingText="Registering...">
+        Register
       </SubmitButton>
 
-      <AuthSwitchLink text="Already have an account?" linkText="Sign in" to="/login" />
+      <AuthSwitchLink text="Already have an account?" linkText="Login" to="/login" />
     </form>
   )
 }

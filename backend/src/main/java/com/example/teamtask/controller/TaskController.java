@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,8 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@RestController 
-@RequestMapping("/api/v1/tasks") 
+// Every endpoint works on the logged-in user's tasks only.
+// GET /tasks/user/{userId} was removed: it let anyone read another user's tasks.
+@RestController
+@RequestMapping("/api/v1/tasks")
 public class TaskController {
 
     private final TaskService taskService;
@@ -30,48 +34,45 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskResponse> getTasks() {
-        return taskService.getAllTasks();
+    public List<TaskResponse> getTasks(@AuthenticationPrincipal UserDetails principal) {
+        return taskService.getAllTasks(principal.getUsername());
     }
 
     @PostMapping
-    public TaskResponse createTask(@Valid @RequestBody TaskRequest request) {
-        return taskService.createTask(request);
-    }
-
-    @GetMapping("/user/{userId}")
-    public Page<TaskResponse> getTaskByUser(@PathVariable Long userId, Pageable pageable) {
-        return taskService.getTaskByUser(userId, pageable);
+    public TaskResponse createTask(@Valid @RequestBody TaskRequest request,
+                                   @AuthenticationPrincipal UserDetails principal) {
+        return taskService.createTask(request, principal.getUsername());
     }
 
     @GetMapping("/completed")
-    public Page<TaskResponse> getTaskByCompleted(@RequestParam boolean completed, Pageable pageable) {
-        return taskService.getTaskByCompleted(completed, pageable);
+    public Page<TaskResponse> getTaskByCompleted(@RequestParam boolean completed, Pageable pageable,
+                                                 @AuthenticationPrincipal UserDetails principal) {
+        return taskService.getTaskByCompleted(completed, principal.getUsername(), pageable);
     }
 
     @GetMapping("/search")
-    public Page<TaskResponse> searchTaskByTitle(@RequestParam String title, Pageable pageable) {
-        return taskService.searchTaskByTitle(title, pageable);
+    public Page<TaskResponse> searchTaskByTitle(@RequestParam String title, Pageable pageable,
+                                                @AuthenticationPrincipal UserDetails principal) {
+        return taskService.searchTaskByTitle(title, principal.getUsername(), pageable);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long id) {
-        TaskResponse task = taskService.getTaskById(id);
-        return ResponseEntity.ok(task);
+    public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long id,
+                                                    @AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(taskService.getTaskById(id, principal.getUsername()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TaskResponse> updateTask(
-            @PathVariable Long id,
-            @Valid @RequestBody TaskRequest updatedTask) {
-
-        TaskResponse task = taskService.updateTask(id, updatedTask);
-        return ResponseEntity.ok(task);
+    public ResponseEntity<TaskResponse> updateTask(@PathVariable Long id,
+                                                   @Valid @RequestBody TaskRequest updatedTask,
+                                                   @AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(taskService.updateTask(id, updatedTask, principal.getUsername()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        taskService.deleteTask(id);
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id,
+                                           @AuthenticationPrincipal UserDetails principal) {
+        taskService.deleteTask(id, principal.getUsername());
         return ResponseEntity.noContent().build();
     }
 }

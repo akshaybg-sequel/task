@@ -15,3 +15,19 @@ export function saveToken(token: string): void {
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY)
 }
+
+// Reads the username from the token (the backend puts it in the "sub" claim).
+// Display only: the signature is checked by the backend, not here.
+export function getUsername(): string {
+  const token = getToken()
+  if (!token) {
+    return ''
+  }
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const claims = JSON.parse(atob(payload)) as { sub?: string }
+    return claims.sub ?? ''
+  } catch {
+    return ''
+  }
+}

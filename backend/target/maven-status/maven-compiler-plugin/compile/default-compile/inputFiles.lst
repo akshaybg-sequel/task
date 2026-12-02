@@ -7,6 +7,7 @@
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/ErrorResponse.java
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/LoginRequest.java
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/LoginResponse.java
+/Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/ProfileResponse.java
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/RegisterRequest.java
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/TaskRequest.java
 /Users/akshaybg/sequel/task/backend/src/main/java/com/example/teamtask/dto/TaskResponse.java

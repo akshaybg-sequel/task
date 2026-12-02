@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { TextField } from '@mui/material'
 import type { LoginRequest } from '../../types/auth'
+import CloseButton from '../atoms/CloseButton'
 import MessageAlert from '../atoms/MessageAlert'
-import PageTitle from '../atoms/PageTitle'
 import SubmitButton from '../atoms/SubmitButton'
 import AuthSwitchLink from '../molecules/AuthSwitchLink'
+import IconInput from '../molecules/IconInput'
 
 interface LoginFormProps {
   loading: boolean
@@ -14,7 +14,6 @@ interface LoginFormProps {
 }
 
 function LoginForm({ loading, error, onSubmit }: LoginFormProps) {
-  // What the user is typing (only this form needs it)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
@@ -23,34 +22,35 @@ function LoginForm({ loading, error, onSubmit }: LoginFormProps) {
     onSubmit({ username, password })   // hand the data UP to the page
   }
 
+  function handleClear() {
+    setUsername('')
+    setPassword('')
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <PageTitle center>Sign in</PageTitle>
+    <form onSubmit={handleSubmit}>
+      <CloseButton onClick={handleClear} />
+
+      <h2 className="text-center text-[2em] font-semibold text-white">Login</h2>
 
       <MessageAlert message={error} />
 
-      <TextField
-        label="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        required
-        autoFocus
-      />
+      <IconInput label="Username" value={username} onChange={setUsername} icon="person" autoComplete="username" required autoFocus />
+      <IconInput label="Password" type="password" value={password} onChange={setPassword} icon="lock" autoComplete="current-password" required />
 
-      <TextField
-        label="Password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
+      <div className="-mt-[15px] mb-[15px] flex flex-wrap justify-between gap-2 text-[.9em] font-medium text-white">
+        <label className="flex cursor-pointer items-center">
+          <input type="checkbox" className="mr-[3px] accent-white" />
+          Remember me
+        </label>
+        <a href="#" className="hover:underline">Forgot Password?</a>
+      </div>
 
-      <SubmitButton loading={loading} loadingText="Signing in...">
-        Sign in
+      <SubmitButton loading={loading} loadingText="Logging in...">
+        Login
       </SubmitButton>
 
-      <AuthSwitchLink text="No account?" linkText="Register" to="/register" />
-
+      <AuthSwitchLink text="Don't have an account?" linkText="Register" to="/register" />
     </form>
   )
 }

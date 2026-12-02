@@ -1,48 +1,50 @@
 package com.example.teamtask.service;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import com.example.teamtask.model.User;
+import com.example.teamtask.repository.TaskRepository;
 import com.example.teamtask.repository.UserRepository;
+import com.example.teamtask.dto.ProfileResponse;
 import com.example.teamtask.dto.UserResponse;
-import java.util.List;
 import com.example.teamtask.exception.UserNotFoundException;
 
-@Service 
+// A user can only see or delete themselves. Any other id → 404 (we don't reveal that the user exists).
+@Service
 public class UserService {
     private final UserRepository userRepository;
+    private final TaskRepository taskRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, TaskRepository taskRepository) {
         this.userRepository = userRepository;
+        this.taskRepository = taskRepository;
     }
 
-
-    public List<UserResponse> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream()
-                .map(user -> new UserResponse(user.getId(), user.getName()))
-                .toList();
+    public ProfileResponse getProfile(String username) {
+        User user = findByUsername(username);
+        long total = taskRepository.countByUserId(user.getId());
+        long completed = taskRepository.countByUserIdAndCompleted(user.getId(), true);
+        return new ProfileResponse(user.getId(), user.getName(), user.getUsername(), total, completed);
     }
 
-    public UserResponse getUserById(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
-        return new UserResponse(user.getId(), user.getName());
+    public UserResponse getUserById(Long id, String username) {
+        User me = findSelf(id, username);
+        return new UserResponse(me.getId(), me.getName());
     }
 
-    public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
+    public void deleteUser(Long id, String username) {
+        userRepository.delete(findSelf(id, username));
+    }
+
+    private User findSelf(Long id, String username) {
+        User me = findByUsername(username);
+        if (!me.getId().equals(id)) {
             throw new UserNotFoundException(id);
         }
-        userRepository.deleteById(id);
+        return me;
     }
 
-    public Page<UserResponse> searchUserByName(String name, Pageable pageable) {
-        return userRepository.findByNameContainingIgnoreCase(name, pageable)
-                .map(this::toResponse);
-    }
-
-    private UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getName());
+    private User findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 }

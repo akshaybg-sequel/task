@@ -6,13 +6,15 @@ import com.example.teamtask.repository.TaskRepository;
 import com.example.teamtask.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import com.example.teamtask.dto.TaskResponse;
 import com.example.teamtask.dto.TaskRequest;
 import com.example.teamtask.model.User;
 import java.util.List;
-import com.example.teamtask.exception.UserNotFoundException;
 
+// Every method takes the logged-in username and only touches that user's tasks.
+// Someone else's task id → 404, exactly like a task that doesn't exist (we don't reveal it's there).
 @Service
 public class TaskService {
 
@@ -24,65 +26,51 @@ public class TaskService {
         this.userRepository = userRepository;
     }
 
-    public List<TaskResponse> getAllTasks() {
-        List<Task> tasks = taskRepository.findAll();
-        return tasks.stream()
-                .map(task -> new TaskResponse(task.getId(), task.getTitle(), task.isCompleted(), task.getUser().getId()))
+    public List<TaskResponse> getAllTasks(String username) {
+        return taskRepository.findByUserUsername(username).stream()
+                .map(this::toResponse)
                 .toList();
     }
 
-    public TaskResponse createTask(TaskRequest request) {
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new UserNotFoundException(request.getUserId()));
-        
+    public TaskResponse createTask(TaskRequest request, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+
         Task task = new Task();
         task.setTitle(request.getTitle());
         task.setCompleted(request.isCompleted());
-        task.setUser(user); 
-        Task savedTask = taskRepository.save(task);
-        return new TaskResponse(savedTask.getId(), savedTask.getTitle(), savedTask.isCompleted(), user.getId());
+        task.setUser(user);
+        return toResponse(taskRepository.save(task));
     }
 
-    public TaskResponse getTaskById(Long id) {
-        Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException(id));
-        return new TaskResponse(task.getId(), task.getTitle(), task.isCompleted(), task.getUser().getId());
+    public TaskResponse getTaskById(Long id, String username) {
+        return toResponse(findOwnTask(id, username));
     }
-    
-    public TaskResponse updateTask(Long id, TaskRequest updatedTask) {
 
-        Task existingTask = taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException(id));
-
+    public TaskResponse updateTask(Long id, TaskRequest updatedTask, String username) {
+        Task existingTask = findOwnTask(id, username);
         existingTask.setTitle(updatedTask.getTitle());
         existingTask.setCompleted(updatedTask.isCompleted());
-
-        Task savedTask = taskRepository.save(existingTask);
-        return new TaskResponse(savedTask.getId(), savedTask.getTitle(), savedTask.isCompleted(), savedTask.getUser().getId());
+        return toResponse(taskRepository.save(existingTask));
     }
 
-    public void deleteTask(Long id) {
-
-        if (!taskRepository.existsById(id)) {
-            throw new TaskNotFoundException(id);
-        }
-
-        taskRepository.deleteById(id);
+    public void deleteTask(Long id, String username) {
+        taskRepository.delete(findOwnTask(id, username));
     }
 
-    public Page<TaskResponse> getTaskByUser(Long userId, Pageable pageable) {
-        return taskRepository.findByUserId(userId, pageable)
+    public Page<TaskResponse> getTaskByCompleted(boolean completed, String username, Pageable pageable) {
+        return taskRepository.findByUserUsernameAndCompleted(username, completed, pageable)
                 .map(this::toResponse);
     }
 
-    public Page<TaskResponse> getTaskByCompleted(boolean completed, Pageable pageable) {
-        return taskRepository.findByCompleted(completed, pageable)
+    public Page<TaskResponse> searchTaskByTitle(String title, String username, Pageable pageable) {
+        return taskRepository.findByUserUsernameAndTitleContainingIgnoreCase(username, title, pageable)
                 .map(this::toResponse);
     }
 
-    public Page<TaskResponse> searchTaskByTitle(String title, Pageable pageable) {
-        return taskRepository.findByTitleContainingIgnoreCase(title, pageable)
-                .map(this::toResponse);
+    private Task findOwnTask(Long id, String username) {
+        return taskRepository.findByIdAndUserUsername(id, username)
+                .orElseThrow(() -> new TaskNotFoundException(id));
     }
 
     private TaskResponse toResponse(Task task) {

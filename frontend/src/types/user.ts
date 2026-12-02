@@ -10,3 +10,12 @@ export interface RegisterRequest {
   username: string
   password: string
 }
+
+// Same fields as backend dto/ProfileResponse.java  (GET /users/me)
+export interface Profile {
+  id: number
+  name: string
+  username: string
+  totalTasks: number
+  completedTasks: number
+}

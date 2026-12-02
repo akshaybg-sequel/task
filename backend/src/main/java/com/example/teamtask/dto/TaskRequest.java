@@ -3,6 +3,7 @@ package com.example.teamtask.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+// No userId: the owner is always the logged-in user (taken from the JWT), never from the request body.
 public class TaskRequest {
 
     @NotBlank(message = "Title must not be empty")
@@ -11,15 +12,12 @@ public class TaskRequest {
 
     private boolean completed;
 
-    private Long userId;
-
     public TaskRequest() {
     }
 
-    public TaskRequest(String title, boolean completed, Long userId) {
+    public TaskRequest(String title, boolean completed) {
         this.title = title;
         this.completed = completed;
-        this.userId = userId;
     }
 
     public String getTitle() {
@@ -36,13 +34,5 @@ public class TaskRequest {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 }

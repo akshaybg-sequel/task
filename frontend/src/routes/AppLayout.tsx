@@ -1,8 +1,8 @@
 import { Outlet, useNavigate } from 'react-router'
-import { clearToken } from '../api/token'
+import { clearToken, getUsername } from '../api/token'
 import MainTemplate from '../components/templates/MainTemplate'
 
-// Layout for every logged-in page: MainTemplate (top bar) + the current page.
+// Layout for every logged-in page: MainTemplate (sidebar + top bar) + the current page.
 function AppLayout() {
   const navigate = useNavigate()
 
@@ -12,7 +12,7 @@ function AppLayout() {
   }
 
   return (
-    <MainTemplate onLogout={handleLogout}>
+    <MainTemplate username={getUsername()} onLogout={handleLogout}>
       <Outlet />
     </MainTemplate>
   )

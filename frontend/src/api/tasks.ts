@@ -2,6 +2,8 @@ import { request } from './client'
 import type { Page, PageOptions } from '../types/api'
 import type { Task, TaskRequest } from '../types/task'
 
+// All endpoints return only the logged-in user's tasks.
+
 // GET /api/v1/tasks  →  TaskResponse[]
 export function getTasks(): Promise<Task[]> {
   return request<Task[]>('/tasks')
@@ -25,14 +27,6 @@ export function updateTask(id: number, task: TaskRequest): Promise<Task> {
 // DELETE /api/v1/tasks/{id}  →  204, returns null
 export function deleteTask(id: number): Promise<null> {
   return request<null>(`/tasks/${id}`, { method: 'DELETE' })
-}
-
-// GET /api/v1/tasks/user/{userId}?page=..&size=..&sort=..  →  Page<TaskResponse>
-export function getTasksByUser(
-  userId: number,
-  { page = 0, size = 10, sort }: PageOptions = {},
-): Promise<Page<Task>> {
-  return request<Page<Task>>(`/tasks/user/${userId}`, { params: { page, size, sort } })
 }
 
 // GET /api/v1/tasks/completed?completed=..&page=..&size=..&sort=..  →  Page<TaskResponse>
